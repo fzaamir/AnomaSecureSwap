@@ -39,5 +39,5 @@ open index.html
 
 ---
 
-> *This is a frontend prototype — not connected to live Anoma protocol. For educational/demo purposes only.*
+> *This is a frontend prototype not connected to live Anoma protocol. For educational/demo purposes only.*
 
