@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anoma Intent-Based Web3 Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Animated Background */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(135deg, #1e003e, #3a007a, #5c00b8);
+            animation: bgGradient 25s ease infinite;
+        }
+
+        @keyframes bgGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="50" r="40" fill="none" stroke="%2300ffff" stroke-width="1" stroke-dasharray="3,3" /%3E%3C/svg%3E') repeat;
+            opacity: 0.05;
+            animation: bgPattern 30s linear infinite;
+        }
+
+        @keyframes bgPattern {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Particle Canvas */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Professional Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar.scrolled {
+            background: rgba(0, 0, 0, 0.95);
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: #00ffff;
+            text-shadow: 0 0 12px #00ffff;
+            letter-spacing: 1px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .nav-link {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #ffffff;
+            text-decoration: none;
+            position: relative;
+            transition: all 0.3s ease;
+            padding: 0.5rem 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-link:hover {
+            color: #00ffff;
+            border-bottom-color: #00ffff;
+            transform: translateY(-2px);
+        }
+
+        .wallet-btn {
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            border: none;
+            border-radius: 50px;
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+            animation: btnGlow 2s ease infinite;
+        }
+
+        @keyframes btnGlow {
+            0%, 100% { box-shadow: 0 0 10px #00ffff; }
+            50% { box-shadow: 0 0 20px #ff00ff; }
+        }
+
+        .wallet-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .wallet-btn.connected {
+            background: linear-gradient(135deg, #ff00ff, #00ffff);
+            color: #ffffff;
+        }
+
+        /* Hamburger Menu for Responsiveness */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 24px;
+            height: 3px;
+            background: #ffffff;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .hamburger span:nth-child(2) {
+            width: 18px;
+        }
+
+        .nav-links.mobile {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1.5rem 0;
+            gap: 1.5rem;
+            align-items: center;
+            animation: slideDown 0.5s ease;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            z-index: 10;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 20px #00ffff;
+            animation: fadeInUp 1s ease;
+            letter-spacing: 1px;
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            max-width: 600px;
+            margin-bottom: 3rem;
+            animation: fadeInUp 1.5s ease;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Intent Section */
+        .intent-section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+
+        .intent-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px #ff00ff;
+            letter-spacing: 1px;
+        }
+
+        /* Intent Form */
+        .intent-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            animation: formGlow 3s ease-in-out infinite;
+            border: 1px solid rgba(0, 255, 255, 0.5);
+        }
+
+        @keyframes formGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.5); }
+        }
+
+        .intent-form select, .intent-form input {
+            padding: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1em;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .intent-form select option {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .intent-form select:focus, .intent-form input:focus {
+            background: rgba(0, 0, 0, 0.9);
+            border-color: #00ffff;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        .intent-form button {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1.1em;
+            cursor: pointer;
+            animation: btnGlow 2s ease infinite;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .intent-form button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Progress Animation */
+        .progress-container {
+            display: none;
+            margin: 20px auto;
+            width: 200px;
+            height: 200px;
+            position: relative;
+        }
+
+        .progress-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .progress-circle {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .progress-circle circle {
+            fill: none;
+            stroke: #00ffff;
+            stroke-width: 14;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 4s linear;
+        }
+
+        .progress-container.active .progress-circle circle {
+            stroke-dashoffset: 0;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+            text-shadow: 0 0 10px #00ffff;
+            white-space: nowrap;
+            font-weight: 700;
+        }
+
+        .progress-steps {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .progress-step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            font-size: 0.9em;
+            font-weight: 600;
+            position: relative;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .progress-step.active {
+            background: #00ffff;
+            color: #000000;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        .progress-step.completed {
+            background: #ff00ff;
+            color: #ffffff;
+            box-shadow: 0 0 15px #ff00ff;
+        }
+
+        .progress-step::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            width: 50px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-step:last-child::after {
+            display: none;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.3em;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1s;
+            min-height: 1.5em;
+        }
+
+        #status.active {
+            opacity: 1;
+            animation: statusPulse 2s infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { color: #ffffff; }
+            50% { color: #00ffff; }
+        }
+
+        /* Animated Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: cardFloat 6s ease-in-out infinite;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            border-color: #ff00ff;
+        }
+
+        .card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px #ff00ff;
+            letter-spacing: 1px;
+        }
+
+        .card p {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        /* Wallet Connect Modal (Real MetaMask Style) */
+        .wallet-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: modalFadeIn 0.5s ease;
+            transition: opacity 0.3s ease;
+        }
+
+        .wallet-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .wallet-content {
+            background: #181818;
+            color: #ffffff;
+            padding: 0;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: contentPop 0.3s ease;
+            border: 1px solid #f6851b;
+            overflow: hidden;
+        }
+
+        @keyframes contentPop {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .wallet-header {
+            background: #f6851b;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            font-weight: bold;
+            letter-spacing: -0.5px;
+            animation: headerGlow 2s ease infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes headerGlow {
+            0%, 100% { box-shadow: 0 0 5px #f6851b; }
+            50% { box-shadow: 0 0 15px #f6851b; }
+        }
+
+        .wallet-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+            animation: headerLine 2s infinite;
+        }
+
+        @keyframes headerLine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .wallet-body {
+            padding: 25px;
+            background: #181818;
+            border-bottom: 1px solid #333;
+        }
+
+        .wallet-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            color: #00ffff;
+            text-align: center;
+        }
+
+        .wallet-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .wallet-option {
+            padding: 18px;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #111;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-option:hover {
+            border-color: #00ffff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 255, 255, 0.1);
+        }
+
+        .wallet-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .wallet-option:hover::before {
+            transform: translateX(100%);
+        }
+
+        .wallet-option-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            font-size: 1.5em;
+        }
+
+        .wallet-option-label {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .wallet-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: #111;
+            border-top: 1px solid #333;
+        }
+
+        .wallet-btn-action {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .wallet-btn-reject {
+            background: #333;
+            color: #ffffff;
+            border: 1px solid #666;
+        }
+
+        .wallet-btn-reject:hover {
+            background: #444;
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
+        .wallet-btn-confirm {
+            background: #f6851b;
+            color: #ffffff;
+            border: none;
+        }
+
+        .wallet-btn-confirm:hover {
+            background: #e2761b;
+            transform: scale(1.05);
+        }
+
+        /* Sign Transaction Modal (Enhanced Real MetaMask Style) */
+        .sign-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: modalFadeIn 0.5s ease;
+            transition: opacity 0.3s ease;
+        }
+
+        .sign-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .sign-content {
+            background: #181818;
+            color: #ffffff;
+            padding: 0;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: contentPop 0.3s ease;
+            border: 1px solid #f6851b;
+            overflow: hidden;
+        }
+
+        .sign-header {
+            background: #f6851b;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            font-weight: bold;
+            letter-spacing: -0.5px;
+            animation: headerGlow 2s ease infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sign-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+            animation: headerLine 2s infinite;
+        }
+
+        .sign-body {
+            padding: 25px;
+            background: #181818;
+            border-bottom: 1px solid #333;
+        }
+
+        .tx-detail {
+            margin-bottom: 18px;
+            font-size: 1em;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tx-detail strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #00ffff;
+        }
+
+        .tx-detail span {
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .tx-info {
+            background: rgba(0, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .sign-actions {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: #111;
+            border-top: 1px solid #333;
+        }
+
+        /* History Section (Real with LocalStorage) */
+        .history-section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .history-table th, .history-table td {
+            padding: 12px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            text-align: left;
+        }
+
+        .history-table th {
+            background: rgba(0, 255, 255, 0.1);
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.8);
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer p {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1em;
+        }
+
+        .footer a {
+            color: #00ffff;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer a:hover {
+            color: #ff00ff;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"%3E%3Cpath fill="%2300ffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,176C1248,192,1344,192,1392,192L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"%3E%3C/path%3E%3C/svg%3E');
+            animation: waveMove 12s linear infinite;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-1440px); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero h1 { font-size: 3rem; }
+            .intent-section h2 { font-size: 2em; }
+            .card { padding: 20px; }
+            .nav-links { gap: 30px; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem 1.5rem; justify-content: space-between; }
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .hero h1 { font-size: 2.2em; }
+            .hero p { font-size: 1.2em; }
+            .intent-form { padding: 20px; }
+            .progress-container { width: 150px; height: 150px; }
+            .progress-text { font-size: 1em; }
+            .wallet-content { width: 90%; }
+            .sign-content { width: 90%; }
+            .wallet-option { padding: 15px; }
+            .wallet-option-icon { width: 35px; height: 35px; font-size: 1.3em; }
+            .wallet-option-label { font-size: 1em; }
+        }
+
+        @media (max-width: 480px) {
+            .navbar { padding: 1rem 1rem; }
+            .logo { font-size: 1.6em; }
+            .wallet-btn { padding: 0.7rem 1.2rem; font-size: 0.9em; }
+            .hero h1 { font-size: 1.8em; }
+            .hero p { font-size: 1em; }
+            .intent-section { padding: 40px 15px; }
+            .intent-form { max-width: 100%; }
+            .card h3 { font-size: 1.5em; }
+            .card p { font-size: 1em; }
+            .wallet-header { font-size: 1.6em; }
+            .sign-header { font-size: 1.6em; }
+            .tx-detail { font-size: 0.9em; }
+            .wallet-option-icon { width: 30px; height: 30px; font-size: 1.2em; }
+            .wallet-option-label { font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <canvas id="particles"></canvas>
+    <nav class="navbar">
+        <div class="logo">Anoma Web3</div>
+        <div class="nav-links">
+            <a href="#home" class="nav-link">Home</a>
+            <a href="#intent" class="nav-link">Intent Demo</a>
+            <a href="#history" class="nav-link">Swap History</a>
+            <a href="#features" class="nav-link">Features</a>
+            <a href="#contact" class="nav-link">Contact</a>
+        </div>
+        <button class="wallet-btn" id="walletBtn">Connect Wallet</button>
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <h1>Anoma Intent-Based DeFi</h1>
+        <p>Seamlessly swap assets with privacy and efficiency using intent-centric solutions.</p>
+    </section>
+
+    <section id="intent" class="intent-section">
+        <h2>Private Intent Swap</h2>
+        <form class="intent-form" id="intentForm">
+            <select id="fromToken">
+                <option value="ETH">ETH</option>
+                <option value="BTC">BTC</option>
+                <option value="SOL">SOL</option>
+                <option value="ADA">ADA</option>
+                <option value="BNB">BNB</option>
+                <option value="XRP">XRP</option>
+                <option value="DOT">DOT</option>
+                <option value="DOGE">DOGE</option>
+                <option value="AVAX">AVAX</option>
+                <option value="SHIB">SHIB</option>
+                <option value="LINK">LINK</option>
+                <option value="UNI">UNI</option>
+                <option value="LTC">LTC</option>
+                <option value="BCH">BCH</option>
+                <option value="ALGO">ALGO</option>
+            </select>
+            <input type="number" id="amount" placeholder="Amount (e.g., 1)" value="1" min="0.001" step="0.001">
+            <select id="toToken">
+                <option value="USDC">USDC</option>
+                <option value="DAI">DAI</option>
+                <option value="USDT">USDT</option>
+                <option value="BUSD">BUSD</option>
+                <option value="TUSD">TUSD</option>
+                <option value="ETH">ETH</option>
+                <option value="BTC">BTC</option>
+                <option value="SOL">SOL</option>
+                <option value="ADA">ADA</option>
+                <option value="BNB">BNB</option>
+                <option value="XRP">XRP</option>
+                <option value="DOT">DOT</option>
+                <option value="DOGE">DOGE</option>
+                <option value="AVAX">AVAX</option>
+                <option value="SHIB">SHIB</option>
+            </select>
+            <label><input type="checkbox" checked id="privacyToggle"> Enable Privacy</label>
+            <button type="submit">Broadcast Intent</button>
+        </form>
+        
+        <div class="progress-container" id="progress">
+            <svg class="progress-circle" width="200" height="200">
+                <circle cx="100" cy="100" r="90" />
+            </svg>
+            <div class="progress-text">Waiting...</div>
+        </div>
+        
+        <div class="progress-steps">
+            <div class="progress-step" id="step1">1</div>
+            <div class="progress-step" id="step2">2</div>
+            <div class="progress-step" id="step3">3</div>
+            <div class="progress-step" id="step4">4</div>
+        </div>
+        
+        <div id="status"></div>
+    </section>
+
+    <section id="history" class="history-section">
+        <h2>Swap History</h2>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <!-- Data loaded from localStorage -->
+            </tbody>
+        </table>
+    </section>
+
+    <section id="features" class="intent-section">
+        <h2>Why Anoma?</h2>
+        <div class="cards">
+            <div class="card">
+                <h3>Privacy Guaranteed</h3>
+                <p>Shield your transactions from public view with intent solvers.</p>
+            </div>
+            <div class="card">
+                <h3>Optimized Execution</h3>
+                <p>Minimize fees and slippage with solver-driven intent routing.</p>
+            </div>
+            <div class="card">
+                <h3>User-Centric Design</h3>
+                <p>Express your intent simply; let Anoma handle the complexity.</p>
+            </div>
+            <div class="card">
+                <h3>Cross-Chain Support</h3>
+                <p>Seamless swaps across multiple blockchains.</p>
+            </div>
+            <div class="card">
+                <h3>Low Fees</h3>
+                <p>Competitive rates with no hidden costs.</p>
+            </div>
+            <div class="card">
+                <h3>Fast Processing</h3>
+                <p>Intents fulfilled in seconds by efficient solvers.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Wallet Connect Modal (Real MetaMask Style) -->
+    <div class="wallet-modal" id="walletModal">
+        <div class="wallet-content">
+            <div class="wallet-header">Connect Wallet</div>
+            <div class="wallet-body">
+                <h3 class="wallet-title">Choose Your Wallet</h3>
+                <div class="wallet-options">
+                    <div class="wallet-option" data-wallet="metamask">
+                        <div class="wallet-option-icon">🦊</div>
+                        <div class="wallet-option-label">MetaMask</div>
+                    </div>
+                    <div class="wallet-option" data-wallet="walletconnect">
+                        <div class="wallet-option-icon">🔗</div>
+                        <div class="wallet-option-label">WalletConnect</div>
+                    </div>
+                    <div class="wallet-option" data-wallet="coinbase">
+                        <div class="wallet-option-icon">💰</div>
+                        <div class="wallet-option-label">Coinbase Wallet</div>
+                    </div>
+                    <div class="wallet-option" data-wallet="trust">
+                        <div class="wallet-option-icon">🔒</div>
+                        <div class="wallet-option-label">Trust Wallet</div>
+                    </div>
+                </div>
+                <div class="wallet-footer">
+                    <button class="wallet-btn-action wallet-btn-reject" id="walletReject">Cancel</button>
+                    <button class="wallet-btn-action wallet-btn-confirm" id="walletConnect">Connect</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Transaction Modal (Enhanced Real MetaMask Style) -->
+    <div class="sign-modal" id="signModal">
+        <div class="sign-content">
+            <div class="sign-header">Confirm Transaction</div>
+            <div class="sign-body">
+                <div class="tx-info">
+                    <strong>Intent Type:</strong> Private Swap<br>
+                    <strong>Network:</strong> Ethereum Mainnet<br>
+                    <strong>Privacy Level:</strong> High (Zero-Knowledge)
+                </div>
+                <div class="tx-detail">
+                    <span>From</span>
+                    <span id="signFrom">ETH</span>
+                </div>
+                <div class="tx-detail">
+                    <span>To</span>
+                    <span id="signTo">USDC</span>
+                </div>
+                <div class="tx-detail">
+                    <span>Amount</span>
+                    <span id="signAmount">1.00</span>
+                </div>
+                <div class="tx-detail">
+                    <span>Gas Fee</span>
+                    <span id="signGas">0.001 ETH</span>
+                </div>
+                <div class="tx-detail">
+                    <span>Total</span>
+                    <span id="signTotal">1.001 ETH</span>
+                </div>
+            </div>
+            <div class="sign-actions">
+                <button class="wallet-btn-action wallet-btn-reject" id="signReject">Reject</button>
+                <button class="wallet-btn-action wallet-btn-confirm" id="signConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <footer id="contact" class="footer">
+        <p>&copy; 2025 Anoma Demo. All rights reserved.</p>
+        <p>Created with ❤️ by <a href="https://x.com/fz_aamir" target="_blank">Amir (@fz_aamir)</a></p>
+        <div class="wave"></div>
+    </footer>
+
+    <script>
+        // Particle System
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const particles = [];
+        const numParticles = 200;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 4 + 1;
+                this.speedX = Math.random() * 2 - 1;
+                this.speedY = Math.random() * 2 - 1;
+                this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < numParticles; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Hamburger Menu
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('mobile');
+        });
+
+        // Wallet Logic
+        let isConnected = false;
+        let connectedAccount = '';
+        const walletBtn = document.getElementById('walletBtn');
+        const walletModal = document.getElementById('walletModal');
+        const walletReject = document.getElementById('walletReject');
+        const walletConnect = document.getElementById('walletConnect');
+        const walletOptions = document.querySelectorAll('.wallet-option');
+
+        walletBtn.addEventListener('click', () => {
+            if (!isConnected) {
+                walletModal.classList.add('active');
+            } else {
+                if (confirm(`Disconnect from ${connectedAccount}?`)) {
+                    isConnected = false;
+                    connectedAccount = '';
+                    walletBtn.textContent = 'Connect Wallet';
+                    walletBtn.classList.remove('connected');
+                }
+            }
+        });
+
+        walletReject.addEventListener('click', () => {
+            walletModal.classList.remove('active');
+        });
+
+        walletOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                walletOptions.forEach(opt => opt.style.border = '1px solid #333');
+                option.style.border = '1px solid #00ffff';
+            });
+        });
+
+        walletConnect.addEventListener('click', () => {
+            const selected = document.querySelector('.wallet-option[style*="border"]');
+            if (selected) {
+                connectedAccount = "0x" + Math.random().toString(16).substr(2, 16);
+                isConnected = true;
+                walletBtn.textContent = connectedAccount.substring(0, 6) + "..." + connectedAccount.substring(38);
+                walletBtn.classList.add('connected');
+                walletModal.classList.remove('active');
+                
+                // Show success notification
+                showNotification("Wallet connected successfully!", "success");
+            } else {
+                alert('Select a wallet option');
+            }
+        });
+
+        // Sign Modal
+        const signModal = document.getElementById('signModal');
+        const signReject = document.getElementById('signReject');
+        const signConfirm = document.getElementById('signConfirm');
+        let pendingTx = null;
+
+        signReject.addEventListener('click', () => {
+            signModal.classList.remove('active');
+            if (pendingTx) {
+                addToHistory(pendingTx.from, pendingTx.to, pendingTx.amount, 'Rejected');
+                pendingTx = null;
+            }
+        });
+
+        signConfirm.addEventListener('click', () => {
+            signModal.classList.remove('active');
+            if (pendingTx) {
+                processIntent(pendingTx.from, pendingTx.to, pendingTx.amount);
+                addToHistory(pendingTx.from, pendingTx.to, pendingTx.amount, 'Success');
+                pendingTx = null;
+            }
+        });
+
+        // Intent Form Flow
+        const form = document.getElementById('intentForm');
+        const progress = document.getElementById('progress');
+        const status = document.getElementById('status');
+        const progressSteps = document.querySelectorAll('.progress-step');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!isConnected) {
+                alert('Please connect wallet first');
+                return;
+            }
+            
+            const from = document.getElementById('fromToken').value;
+            const to = document.getElementById('toToken').value;
+            const amount = document.getElementById('amount').value;
+            const privacyEnabled = document.getElementById('privacyToggle').checked;
+            
+            // Update sign modal with transaction details
+            document.getElementById('signFrom').textContent = from;
+            document.getElementById('signTo').textContent = to;
+            document.getElementById('signAmount').textContent = amount;
+            document.getElementById('signGas').textContent = "0.001 ETH";
+            document.getElementById('signTotal').textContent = `${parseFloat(amount) + 0.001} ${from}`;
+            
+            // Set pending transaction
+            pendingTx = { from, to, amount, privacy: privacyEnabled };
+            
+            // Show sign modal
+            signModal.classList.add('active');
+        });
+
+        function processIntent(from, to, amount) {
+            // Reset progress
+            progressSteps.forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+            progress.classList.add('active');
+            document.querySelector('.progress-text').textContent = 'Initializing...';
+            status.textContent = '';
+            status.classList.remove('active');
+            
+            // Step 1: Broadcasting intent
+            setTimeout(() => {
+                progressSteps[0].classList.add('active');
+                document.querySelector('.progress-text').textContent = 'Broadcasting Intent...';
+                status.textContent = 'Your intent is being broadcasted to the network...';
+                status.classList.add('active');
+            }, 1000);
+            
+            // Step 2: Solvers receiving intent
+            setTimeout(() => {
+                progressSteps[0].classList.add('completed');
+                progressSteps[1].classList.add('active');
+                document.querySelector('.progress-text').textContent = 'Solvers Competing...';
+                status.textContent = 'Multiple solvers are competing to fulfill your intent with optimal pricing...';
+                status.classList.add('active');
+            }, 3000);
+            
+            // Step 3: Privacy verification
+            setTimeout(() => {
+                progressSteps[1].classList.add('completed');
+                progressSteps[2].classList.add('active');
+                document.querySelector('.progress-text').textContent = 'Verifying Privacy...';
+                status.textContent = 'Zero-knowledge proofs are being generated to ensure complete privacy...';
+                status.classList.add('active');
+            }, 6000);
+            
+            // Step 4: Finalizing transaction
+            setTimeout(() => {
+                progressSteps[2].classList.add('completed');
+                progressSteps[3].classList.add('active');
+                document.querySelector('.progress-text').textContent = 'Finalizing Swap...';
+                status.textContent = 'Transaction is being finalized on-chain with maximum efficiency...';
+                status.classList.add('active');
+            }, 9000);
+            
+            // Complete
+            setTimeout(() => {
+                progressSteps[3].classList.add('completed');
+                progress.classList.remove('active');
+                document.querySelector('.progress-text').textContent = 'Completed!';
+                status.textContent = 'Intent Fulfilled Privately! Your tokens have been swapped.';
+                status.classList.add('active');
+                
+                // Add particle effect
+                for (let i = 0; i < 50; i++) {
+                    particles.push(new Particle());
+                }
+                
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    status.classList.remove('active');
+                    status.textContent = '';
+                }, 3000);
+            }, 12000);
+        }
+
+        // Swap History with LocalStorage
+        const historyBody = document.getElementById('historyBody');
+        const historyKey = 'swapHistory';
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem(historyKey)) || [];
+            historyBody.innerHTML = '';
+            history.forEach(entry => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${entry.date}</td>
+                    <td>${entry.from}</td>
+                    <td>${entry.to}</td>
+                    <td>${entry.amount}</td>
+                    <td>${entry.status}</td>
+                `;
+                historyBody.appendChild(row);
+            });
+        }
+
+        function addToHistory(from, to, amount, status) {
+            const history = JSON.parse(localStorage.getItem(historyKey)) || [];
+            history.push({ date: new Date().toLocaleString(), from, to, amount, status });
+            localStorage.setItem(historyKey, JSON.stringify(history));
+            loadHistory();
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '15px 20px';
+            notification.style.backgroundColor = type === 'success' ? '#00ffff' : type === 'error' ? '#ff00ff' : '#333';
+            notification.style.color = type === 'success' || type === 'error' ? '#000' : '#fff';
+            notification.style.borderRadius = '8px';
+            notification.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.3)';
+            notification.style.zIndex = '9999';
+            notification.style.fontFamily = 'Montserrat, sans-serif';
+            notification.style.fontSize = '1em';
+            notification.style.animation = 'fadeInDown 0.5s ease';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'fadeOutUp 0.5s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+        }
+
+        // Smooth Scroll for Nav Links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+                if (navLinks.classList.contains('mobile')) {
+                    navLinks.classList.remove('mobile');
+                }
+            });
+        });
+
+        // Add CSS animations for notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInDown {
+                from { opacity: 0; transform: translateY(-20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes fadeOutUp {
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Load history on page load
+        loadHistory();
+    </script>
+</body>
+</html>
